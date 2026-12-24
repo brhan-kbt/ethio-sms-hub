@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2
+
+Docs only; no code changes.
+
+- Use static `license` and `types` badges so they never show "package not found" during an npm cache gap.
+
 ## 0.1.1
 
 Security and performance fixes. Upgrading from 0.1.0 is recommended; no code changes are needed.

@@ -1,6 +1,6 @@
 {
   "name": "ethio-sms-hub",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "One TypeScript client for Ethiopian SMS gateways: AfroMessage, GeezSMS and IconicSMS. Send, bulk, balance, OTP and delivery webhooks behind a single API.",
   "keywords": [
     "sms",

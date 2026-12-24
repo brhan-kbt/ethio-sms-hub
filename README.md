@@ -1,8 +1,8 @@
 # ethio-sms-hub
 
 [![npm](https://img.shields.io/npm/v/ethio-sms-hub.svg)](https://www.npmjs.com/package/ethio-sms-hub)
-[![license](https://img.shields.io/npm/l/ethio-sms-hub.svg)](LICENSE)
-[![types](https://img.shields.io/npm/types/ethio-sms-hub.svg)](https://www.npmjs.com/package/ethio-sms-hub)
+[![license](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![types](https://img.shields.io/badge/types-TypeScript-blue.svg)](https://www.npmjs.com/package/ethio-sms-hub)
 
 Send SMS in Ethiopia through **AfroMessage**, **GeezSMS** or **IconicSMS** with one small API.
 
