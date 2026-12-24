@@ -1,6 +1,6 @@
 # GitHub Pages config. The site home is README.md, rendered with a theme.
 # Enable at: repo Settings -> Pages -> Source: "Deploy from a branch" -> main / (root).
-title: "@tekopia/sms"
+title: "ethio-sms-hub"
 description: One client for AfroMessage, GeezSMS and IconicSMS in Ethiopia.
 theme: jekyll-theme-cayman
 show_downloads: false

@@ -71,7 +71,7 @@ describe.skipIf(!LIVE)("live", () => {
   it.skipIf(!env.ICONIC_SMS_TOKEN || !TO)("iconic send", async () => {
     const r = await iconic({ apiKey: env.ICONIC_SMS_TOKEN!, senderId: env.ICONIC_SMS_SENDER_ID }).send({
       to: TO!,
-      text: "@tekopia/sms live test",
+      text: "ethio-sms-hub live test",
     });
     expect(r.messageId).toBeTruthy();
   });
@@ -79,7 +79,7 @@ describe.skipIf(!LIVE)("live", () => {
   it.skipIf(!env.GEEZSMS_API_KEY || !TO)("geez send", async () => {
     const r = await geez({ apiKey: env.GEEZSMS_API_KEY!, senderId: env.GEEZSMS_SENDER_ID }).send({
       to: TO!,
-      text: "@tekopia/sms live test",
+      text: "ethio-sms-hub live test",
     });
     console.log("geez send raw:", JSON.stringify(r.raw));
   });
@@ -89,7 +89,7 @@ describe.skipIf(!LIVE)("live", () => {
       apiKey: env.AFRO_API_KEY!,
       identifierId: env.AFRO_IDENTIFIER_ID,
       senderName: env.AFRO_SENDER_NAME,
-    }).send({ to: TO!, text: "@tekopia/sms live test" });
+    }).send({ to: TO!, text: "ethio-sms-hub live test" });
     console.log("afro send raw:", JSON.stringify(r.raw));
   });
 });

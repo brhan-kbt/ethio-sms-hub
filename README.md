@@ -1,13 +1,13 @@
-# @tekopia/sms
+# ethio-sms-hub
 
-[![npm](https://img.shields.io/npm/v/@tekopia/sms.svg)](https://www.npmjs.com/package/@tekopia/sms)
-[![license](https://img.shields.io/npm/l/@tekopia/sms.svg)](LICENSE)
-[![types](https://img.shields.io/npm/types/@tekopia/sms.svg)](https://www.npmjs.com/package/@tekopia/sms)
+[![npm](https://img.shields.io/npm/v/ethio-sms-hub.svg)](https://www.npmjs.com/package/ethio-sms-hub)
+[![license](https://img.shields.io/npm/l/ethio-sms-hub.svg)](LICENSE)
+[![types](https://img.shields.io/npm/types/ethio-sms-hub.svg)](https://www.npmjs.com/package/ethio-sms-hub)
 
 Send SMS in Ethiopia through **AfroMessage**, **GeezSMS** or **IconicSMS** with one small API.
 
 ```ts
-import { createSms } from "@tekopia/sms";
+import { createSms } from "ethio-sms-hub";
 
 const sms = createSms(); // reads your API key(s) from environment variables
 
@@ -30,7 +30,7 @@ That is the whole setup. Switch providers by changing an environment variable, a
 ## Install
 
 ```bash
-npm install @tekopia/sms
+npm install ethio-sms-hub
 ```
 
 ## 30-second tour
@@ -44,7 +44,7 @@ SMS_SENDER=MyShop
 ```
 
 ```ts
-import { createSms } from "@tekopia/sms";
+import { createSms } from "ethio-sms-hub";
 
 const sms = createSms();
 
@@ -125,7 +125,7 @@ Works in TypeScript and JavaScript, with `import` (ESM) and `require` (CommonJS)
 ### Install
 
 ```bash
-npm install @tekopia/sms
+npm install ethio-sms-hub
 ```
 
 ### Your first SMS
@@ -152,8 +152,8 @@ All accepted variable names are listed in [Configuration](#environment-variables
 #### 2. Send
 
 ```ts
-import { createSms } from "@tekopia/sms";
-// CommonJS: const { createSms } = require("@tekopia/sms");
+import { createSms } from "ethio-sms-hub";
+// CommonJS: const { createSms } = require("ethio-sms-hub");
 
 const sms = createSms();
 
@@ -176,7 +176,7 @@ Create `sms` **once** (for example in `lib/sms.ts`) and import it wherever you n
 #### 3. Handle errors
 
 ```ts
-import { isSmsError } from "@tekopia/sms";
+import { isSmsError } from "ethio-sms-hub";
 
 try {
   await sms.send(phone, text);
@@ -594,7 +594,7 @@ SMS has a size limit per segment. Text using only basic Latin characters (GSM-7)
 Check before sending:
 
 ```ts
-import { countSegments } from "@tekopia/sms";
+import { countSegments } from "ethio-sms-hub";
 
 countSegments("Hello");                 // { encoding: "gsm7", length: 5, segments: 1, perSegment: 160, remaining: 155 }
 countSegments("ሰላም ".repeat(30));       // { encoding: "ucs2", length: 120, segments: 2, perSegment: 67, remaining: 14 }
@@ -617,7 +617,7 @@ AfroMessage has no balance API, so `balance()` throws `unsupported` for it. Use 
 ### Validating numbers yourself
 
 ```ts
-import { isValidEthiopianMobile, normalizeEthiopianPhone } from "@tekopia/sms";
+import { isValidEthiopianMobile, normalizeEthiopianPhone } from "ethio-sms-hub";
 
 isValidEthiopianMobile("0911 22 33 44");              // true
 normalizeEthiopianPhone("0911223344");                // "251911223344"
@@ -695,7 +695,7 @@ The default message is `Your verification code is {code}. It expires in {minutes
 With `cooldownSeconds`, asking again too soon throws `OtpError` with `code: "cooldown"`:
 
 ```ts
-import { OtpError } from "@tekopia/sms";
+import { OtpError } from "ethio-sms-hub";
 
 try {
   await sms.otp.send(phone, "login");
@@ -749,7 +749,7 @@ The examples below follow both.
 #### Store (plain SQL with `pg`)
 
 ```ts
-import type { OtpStore, OtpRecord } from "@tekopia/sms";
+import type { OtpStore, OtpRecord } from "ethio-sms-hub";
 
 const toRecord = (r: any): OtpRecord => ({
   id: r.id, phone: r.phone, purpose: r.purpose, codeHash: r.code_hash,
@@ -846,7 +846,7 @@ await mailer.send(user.email, `Your code is ${code}`);
 `sms.otp` is built on `OtpManager`. Use it directly to deliver through something other than `sms.send`:
 
 ```ts
-import { OtpManager, MemoryOtpStore } from "@tekopia/sms";
+import { OtpManager, MemoryOtpStore } from "ethio-sms-hub";
 
 const otp = new OtpManager({
   store: new MemoryOtpStore(),
@@ -910,7 +910,7 @@ https://myapp.et/webhooks/sms/6f1c9a0e7b3d4c2a9e8f…
 ```
 
 ```ts
-import { verifyWebhookSecret } from "@tekopia/sms";
+import { verifyWebhookSecret } from "ethio-sms-hub";
 
 if (!verifyWebhookSecret(req.params.secret, process.env.SMS_WEBHOOK_SECRET)) {
   return res.sendStatus(403);
@@ -923,7 +923,7 @@ if (!verifyWebhookSecret(req.params.secret, process.env.SMS_WEBHOOK_SECRET)) {
 
 ```ts
 import express from "express";
-import { shouldReplaceStatus, verifyWebhookSecret } from "@tekopia/sms";
+import { shouldReplaceStatus, verifyWebhookSecret } from "ethio-sms-hub";
 import { sms } from "./lib/sms";
 
 const app = express();
@@ -966,7 +966,7 @@ await sms.send(phone, text, { callbackUrl: `https://myapp.et/webhooks/sms/${proc
 Reports can arrive late or twice. `shouldReplaceStatus(current, next)` returns `true` only if `next` moves the message forward. For example, a late `sent` never overwrites `delivered`.
 
 ```ts
-import { isFinalStatus, shouldReplaceStatus } from "@tekopia/sms";
+import { isFinalStatus, shouldReplaceStatus } from "ethio-sms-hub";
 
 shouldReplaceStatus("delivered", "sent");   // false
 shouldReplaceStatus("queued", "delivered"); // true
@@ -998,7 +998,7 @@ isFinalStatus("failed");                    // true: no more reports expected
 Every failure from a provider is an `SmsError`, with the same codes for all three providers.
 
 ```ts
-import { isSmsError } from "@tekopia/sms";
+import { isSmsError } from "ethio-sms-hub";
 
 try {
   await sms.send(phone, text);
@@ -1248,7 +1248,7 @@ The app-side [`sms.otp`](#otp-verification-codes) is usually simpler: it behaves
 For full control, create providers directly, without `createSms`:
 
 ```ts
-import { iconic, geez, afro } from "@tekopia/sms";
+import { iconic, geez, afro } from "ethio-sms-hub";
 
 const p = iconic({ apiKey: "…", senderId: "MyShop" }, { timeoutMs: 15_000 });
 await p.send({ to: "0911223344", text: "Hi" });
@@ -1270,7 +1270,7 @@ Send, balance and OTP verification were checked against all three live gateways.
 
 ```ts
 // lib/sms.ts
-import { createSms } from "@tekopia/sms";
+import { createSms } from "ethio-sms-hub";
 
 export const sms = createSms({
   sender: "MyShop",
@@ -1286,7 +1286,7 @@ Import `sms` everywhere. Don't create a new client per request: it works, but yo
 
 ```ts
 import express from "express";
-import { isSmsError, OtpError } from "@tekopia/sms";
+import { isSmsError, OtpError } from "ethio-sms-hub";
 import { sms } from "./lib/sms";
 
 const app = express();
@@ -1319,7 +1319,7 @@ app.post("/auth/otp/verify", async (req, res) => {
 ```ts
 // app/api/sms/route.ts
 import { NextResponse } from "next/server";
-import { isSmsError } from "@tekopia/sms";
+import { isSmsError } from "ethio-sms-hub";
 import { sms } from "@/lib/sms";
 
 export const runtime = "nodejs"; // not "edge"
@@ -1355,7 +1355,7 @@ export async function notifyCustomer(phone: string, orderId: string) {
 // sms.module.ts
 import { Global, Module } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { createSms, Sms } from "@tekopia/sms";
+import { createSms, Sms } from "ethio-sms-hub";
 
 @Global()
 @Module({
@@ -1451,7 +1451,7 @@ Send from a worker so a slow gateway never blocks a web request:
 
 ```ts
 import { Queue, Worker, UnrecoverableError } from "bullmq";
-import { isSmsError } from "@tekopia/sms";
+import { isSmsError } from "ethio-sms-hub";
 
 export const smsQueue = new Queue("sms", { connection });
 
@@ -1501,7 +1501,7 @@ setInterval(async () => {
 
 ```ts
 // scripts/send.ts → npx tsx --env-file=.env scripts/send.ts 0911223344 "Hello"
-import { createSms } from "@tekopia/sms";
+import { createSms } from "ethio-sms-hub";
 const [to, text] = process.argv.slice(2);
 console.log(await createSms().send(to!, text!));
 ```
@@ -1520,7 +1520,7 @@ import {
   MemoryOtpStore, OtpManager,
   normalizeProviderName, settingsFromEnv, fillVars, PROVIDER_NAMES,
   afro, geez, iconic, createSmsClient, canFallback, // lower-level API
-} from "@tekopia/sms";
+} from "ethio-sms-hub";
 ```
 
 All types are exported too (`SmsOptions`, `SendResult`, `BulkResult`, `Balance`, `DeliveryReport`, `OtpStore`, …).
@@ -1813,7 +1813,7 @@ interface OtpRecord {
 Pass `http.fetch` and nothing goes over the network:
 
 ```ts
-import { createSms } from "@tekopia/sms";
+import { createSms } from "ethio-sms-hub";
 
 const sent: any[] = [];
 const fakeFetch = (async (url: string, init: RequestInit) => {
@@ -1928,7 +1928,7 @@ That is bash syntax. In PowerShell use `$env:SMS_PROVIDER = "geez"; npm start`, 
 
 #### `ERR_REQUIRE_ESM` / import problems
 
-The package ships both ESM and CommonJS. `import { createSms } from "@tekopia/sms"` and `const { createSms } = require("@tekopia/sms")` both work. Use Node 18.17+.
+The package ships both ESM and CommonJS. `import { createSms } from "ethio-sms-hub"` and `const { createSms } = require("ethio-sms-hub")` both work. Use Node 18.17+.
 
 #### Edge runtimes
 

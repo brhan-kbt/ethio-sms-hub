@@ -1,5 +1,5 @@
 {
-  "name": "@tekopia/sms",
+  "name": "ethio-sms-hub",
   "version": "0.1.1",
   "description": "One TypeScript client for Ethiopian SMS gateways: AfroMessage, GeezSMS and IconicSMS. Send, bulk, balance, OTP and delivery webhooks behind a single API.",
   "keywords": [
@@ -13,13 +13,13 @@
   ],
   "license": "MIT",
   "author": "Tekopia",
-  "homepage": "https://brhan-kbt.github.io/tekopia-sms/",
+  "homepage": "https://brhan-kbt.github.io/ethio-sms-hub/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/brhan-kbt/tekopia-sms.git"
+    "url": "git+https://github.com/brhan-kbt/ethio-sms-hub.git"
   },
   "bugs": {
-    "url": "https://github.com/brhan-kbt/tekopia-sms/issues"
+    "url": "https://github.com/brhan-kbt/ethio-sms-hub/issues"
   },
   "type": "module",
   "sideEffects": false,

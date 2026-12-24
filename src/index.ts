@@ -1,4 +1,4 @@
-// @tekopia/sms: one client for AfroMessage, GeezSMS and IconicSMS.
+// ethio-sms-hub: one client for AfroMessage, GeezSMS and IconicSMS.
 
 // Simple entry point: createSms()
 export { createSms, Sms, normalizeProviderName, settingsFromEnv, fillVars, PROVIDER_NAMES } from "./sms";
