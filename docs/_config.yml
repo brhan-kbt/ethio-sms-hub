@@ -9,6 +9,7 @@ plugins:
 
 search_enabled: true
 heading_anchors: true
+enable_copy_code_button: true
 color_scheme: light
 aux_links_new_tab: true
 aux_links:
