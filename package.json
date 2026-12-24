@@ -1,0 +1,71 @@
+{
+  "name": "@tekopia/sms",
+  "version": "0.1.1",
+  "description": "One TypeScript client for Ethiopian SMS gateways: AfroMessage, GeezSMS and IconicSMS. Send, bulk, balance, OTP and delivery webhooks behind a single API.",
+  "keywords": [
+    "sms",
+    "ethiopia",
+    "afromessage",
+    "afrosms",
+    "geezsms",
+    "iconicsms",
+    "otp"
+  ],
+  "license": "MIT",
+  "author": "Tekopia",
+  "homepage": "https://brhan-kbt.github.io/tekopia-sms/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/brhan-kbt/tekopia-sms.git"
+  },
+  "bugs": {
+    "url": "https://github.com/brhan-kbt/tekopia-sms/issues"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18.17"
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build",
+    "test:live": "vitest run --config vitest.live.config.ts"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "@vitest/coverage-v8": "^3.2.7",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7"
+  }
+}
