@@ -1,0 +1,18 @@
+title: ethio-sms-hub
+description: One client for AfroMessage, GeezSMS and IconicSMS in Ethiopia — send, bulk, balance, OTP and delivery webhooks behind a single API.
+remote_theme: just-the-docs/just-the-docs
+url: "https://brhan-kbt.github.io"
+baseurl: "/ethio-sms-hub"
+
+plugins:
+  - jekyll-remote-theme
+
+search_enabled: true
+heading_anchors: true
+color_scheme: light
+aux_links_new_tab: true
+aux_links:
+  GitHub:
+    - "https://github.com/brhan-kbt/ethio-sms-hub"
+  npm:
+    - "https://www.npmjs.com/package/ethio-sms-hub"

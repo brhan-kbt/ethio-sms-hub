@@ -1,0 +1,159 @@
+---
+title: Providers
+nav_order: 8
+layout: default
+---
+
+Everything in the other guides works with every provider. This page covers the differences and the extra features some providers have.
+
+## Comparison
+
+| | AfroMessage | GeezSMS | IconicSMS |
+|---|---|---|---|
+| Name in code | `afro` | `geez` | `iconic` |
+| Key setting | `apiKey` (token) | `apiKey` (token or dashboard URL) | `apiKey` (`iconicsms_live_sk_…`) |
+| Sender setting | `senderName` (+ `identifierId`) | `senderId` (short code id) | `senderId` |
+| Send result | `queued` | `sent`, with segments and cost | `queued`, with segments and cost |
+| Bulk | ✅ | ✅ | ✅ 1000 per request (auto-split), async up to 10 000 |
+| Balance | — | ✅ ETB + SMS units | ✅ available + reserved |
+| Provider OTP | generate, send **and verify** | generate + send | generate + send |
+| Delivery reports | callback URL per send | callback URL per send | webhook set in the dashboard |
+| Error format | text | text | machine-readable codes |
+
+Check features at runtime instead of hard-coding names:
+
+```ts
+const active = (await sms.status()).find((s) => s.active);
+if (active?.capabilities.balance) console.log(await sms.balance());
+// capabilities: { bulk, asyncBulk, balance, nativeOtp, nativeOtpVerify, deliveryReports }
+```
+
+## Reaching provider-only features
+
+`sms.provider(name)` returns the provider object, typed by name. It uses the same settings (env, options, `config()`) as everything else:
+
+```ts
+const iconic = sms.provider("iconic");   // IconicProvider
+const afro = sms.provider("afro");       // AfroProvider
+```
+
+---
+
+## AfroMessage
+
+- The **identifier id** (`identifierId`) selects which of your AfroMessage sender profiles is used. Without it, the account default is used.
+- `sendMany` with personalized text (`[[fname]]`) sends a personalized message per recipient. With one recipient it uses the single send API.
+- No balance API.
+
+### Provider OTP (send + verify)
+
+```ts
+const afro = sms.provider("afro");
+
+const challenge = await afro.sendNativeOtp("0911223344", {
+  length: 6,              // code length
+  ttlSeconds: 300,
+  type: "numeric",        // "numeric" | "alpha" | "alphanumeric"
+  prefix: "Your MyShop code is",
+  postfix: "Do not share it.",
+});
+// { provider: "afro", verificationId: "…", messageId, code, raw }
+
+const r = await afro.verifyNativeOtp("0911223344", challenge.verificationId!, userInput);
+// { valid: true } or { valid: false, reason: "…" }
+```
+
+A wrong or expired code gives `valid: false`. Bad credentials or server errors throw.
+
+---
+
+## GeezSMS
+
+- `apiKey` can be the bare token or the full URL from the dashboard; `extractGeezToken(url)` is exported if you need it.
+- `senderId` is the numeric **short code id** from your dashboard.
+- Send results include `segments` (`sms_units`) and `cost` (`cost_etb`).
+- `balance()` returns `available` in ETB and `smsUnits`, the number of SMS you can still send.
+- Callback `message_status: "success"` is reported as `sent`, because GeezSMS does not say it means delivered.
+
+### Provider OTP
+
+```ts
+const r = await sms.provider("geez").sendNativeOtp("0911223344", { template: "Your code is [[code]]" });
+r.code; // the code GeezSMS generated, if it returns one. Store it hashed; you verify it yourself.
+```
+
+---
+
+## IconicSMS
+
+- Uses the same request format as GeezSMS. Errors carry exact codes and a `requestId` for their support.
+- **Test keys** (`iconicsms_test_sk_…`) go to a sandbox: messages are accepted but never delivered. `await sms.provider("iconic").isTestKey()`.
+- **Keys can be restricted to server IPs** in the IconicSMS dashboard. A key that works on one server can give `invalid_credentials` on another.
+- `sendMany` splits lists over 1000 into several requests automatically.
+
+### IconicSMS async bulk
+
+For up to 10 000 numbers processed in the background:
+
+```ts
+const iconic = sms.provider("iconic");
+
+const batch = await iconic.sendBulkAsync(
+  { recipients, text: "Hello [[fname]]", sender: "MyShop" },
+  { idempotencyKey: `promo-${campaign.id}` },   // optional; generated if omitted
+);
+// { batchId, status: "accepted", totalContacts, statusUrl, idempotencyKey, raw }
+
+await iconic.getBulkBatch(batch.batchId);
+// { status: "sending", processedContacts, counts, estimatedCost, currency, lastError, … }
+
+await iconic.listBulkContacts(batch.batchId, { status: "failed", limit: 100, offset: 0 });
+await iconic.pauseBulk(batch.batchId);
+await iconic.resumeBulk(batch.batchId);
+await iconic.cancelBulk(batch.batchId);        // messages already sent stay charged
+```
+
+**Idempotency:** if the request fails with a network error or timeout, retry with the **same** `idempotencyKey`. IconicSMS returns the original batch instead of sending everything twice. Save `batch.idempotencyKey` before retrying.
+
+### Provider OTP
+
+```ts
+const r = await sms.provider("iconic").sendNativeOtp("0911223344", { template: "Your MyShop code is [[code]]" });
+r.code; // 6-digit code generated by IconicSMS. Store it hashed and verify it yourself.
+```
+
+---
+
+## Provider-generated OTP
+
+| | AfroMessage | GeezSMS | IconicSMS |
+|---|---|---|---|
+| Generates code | ✅ | ✅ | ✅ |
+| Verifies code | ✅ `verifyNativeOtp` | you verify | you verify |
+
+`raw` never contains the code. Never log `code` or send it to a browser.
+
+The app-side [`sms.otp`](otp.html) is usually simpler: it behaves the same on every provider, and switching providers does not affect codes already sent.
+
+---
+
+## Using a provider on its own
+
+For full control, create providers directly, without `createSms`:
+
+```ts
+import { iconic, geez, afro } from "ethio-sms-hub";
+
+const p = iconic({ apiKey: "…", senderId: "MyShop" }, { timeoutMs: 15_000 });
+await p.send({ to: "0911223344", text: "Hi" });
+```
+
+There is also the older `createSmsClient({ providers, active, fallback, hooks })`, which takes provider objects. See the [API reference](api-reference.html#lower-level-api).
+
+---
+
+## Verified against the live gateways
+
+Send, balance and OTP verification were checked against all three live gateways. Bulk, async bulk, provider OTP sending and webhook payloads follow the providers' published documentation and SDKs.
+
+---
