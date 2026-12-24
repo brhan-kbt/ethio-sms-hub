@@ -160,3 +160,9 @@ export function str(value: unknown): string | null {
 export function plainPhone(phone: unknown): string {
   return String(phone ?? "").replace(/\D/g, "");
 }
+
+/** A provider-supplied row index, or the array position when it is missing/invalid. */
+export function idx(raw: unknown, fallback: number): number {
+  const n = Number(raw);
+  return Number.isInteger(n) && n >= 0 ? n : fallback;
+}

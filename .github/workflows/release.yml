@@ -1,0 +1,37 @@
+name: Release
+
+# Publish to npm with a signed provenance attestation whenever a v* tag is pushed.
+#   npm version patch   # bumps package.json and creates the tag
+#   git push --follow-tags
+#
+# Requires an npm automation token stored as the NPM_TOKEN repository secret
+# (Settings → Secrets and variables → Actions). The token bypasses npm's 2FA
+# for CI publishing; provenance itself is signed via GitHub's OIDC identity.
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+  id-token: write # required for npm provenance (OIDC)
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          registry-url: https://registry.npmjs.org
+          cache: npm
+
+      - run: npm ci
+
+      # prepublishOnly runs typecheck + tests + build before the package is packed.
+      - run: npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

@@ -8,7 +8,7 @@ import { SmsError, classifyHttpStatus, isUncertainStatus, type SmsErrorCode } fr
 import { normalizeEthiopianPhone } from "../phone";
 import { joinUrl, redactValue, toNumber, type HttpResponse, type TransportOptions } from "../transport";
 import type { Balance, BulkMessage, BulkResult, ConfigSource, NativeOtpResult, ProviderCapabilities, SendResult } from "../types";
-import { GeezCompatibleProvider, plainPhone, str, type GeezCompatibleConfig, type NormalizedBulkRecipient } from "./geez-compatible";
+import { GeezCompatibleProvider, idx, plainPhone, str, type GeezCompatibleConfig, type NormalizedBulkRecipient } from "./geez-compatible";
 import { toRecipient, type SmsProvider } from "./provider";
 
 export interface IconicConfig extends GeezCompatibleConfig {
@@ -278,17 +278,23 @@ export class IconicProvider extends GeezCompatibleProvider<IconicConfig> impleme
     return {
       provider: "iconic",
       batchId: str(d.batch_id),
-      accepted: (d.messages ?? []).map((m: any) => ({
-        index: Number(m.index),
-        to: plainPhone(m.phone_number ?? m.to ?? recipients[Number(m.index)]?.to),
-        messageId: str(m.message_id ?? m.id),
-      })),
-      rejected: (d.rejected ?? []).map((r: any) => ({
-        index: Number(r.index),
-        to: plainPhone(r.phone_number ?? recipients[Number(r.index)]?.to),
-        code: String(r.error_code ?? "rejected"),
-        reason: String(r.message ?? "Rejected"),
-      })),
+      accepted: (d.messages ?? []).map((m: any, i: number) => {
+        const index = idx(m.index, i);
+        return {
+          index,
+          to: plainPhone(m.phone_number ?? m.to ?? recipients[index]?.to),
+          messageId: str(m.message_id ?? m.id),
+        };
+      }),
+      rejected: (d.rejected ?? []).map((r: any, i: number) => {
+        const index = idx(r.index, i);
+        return {
+          index,
+          to: plainPhone(r.phone_number ?? recipients[index]?.to),
+          code: String(r.error_code ?? "rejected"),
+          reason: String(r.message ?? "Rejected"),
+        };
+      }),
       cost: toNumber(d.estimated_cost) ?? undefined,
       currency: str(d.currency) ?? undefined,
       raw: body,

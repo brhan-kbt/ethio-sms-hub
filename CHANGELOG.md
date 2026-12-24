@@ -2,9 +2,9 @@
 
 ## 0.1.2
 
-Docs only; no code changes.
-
+- Fix: bulk results (`sendBulk` / `sendMany`) now fall back to each row's array position when a provider omits or returns an invalid `index`, instead of emitting `NaN` and losing the recipient mapping (GeezSMS, IconicSMS).
 - Use static `license` and `types` badges so they never show "package not found" during an npm cache gap.
+- Add an npm provenance release workflow (`.github/workflows/release.yml`): tagging `v*` publishes to npm with a signed provenance attestation.
 
 ## 0.1.1
 

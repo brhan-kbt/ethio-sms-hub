@@ -150,3 +150,31 @@ describe("security: transport and webhooks", () => {
     expect(verifyWebhookSecret("", "")).toBe(false);
   });
 });
+
+describe("robustness: bulk results fall back to array position when `index` is missing", () => {
+  it("maps rows to their recipient by position when the provider omits `index`", async () => {
+    const m = mockFetch({
+      status: 202,
+      body: {
+        success: true,
+        data: {
+          batch_id: "b1",
+          // No `index` on any row — must fall back to the array position.
+          messages: [{ message_id: "m0" }, { message_id: "m1" }],
+          rejected: [{ error_code: "invalid_recipient", message: "bad" }],
+        },
+      },
+    });
+    const result = await iconic({ apiKey: "k" }, { fetch: m.fetch }).sendBulk({
+      recipients: ["0911000000", "0911000001", "0911000002"],
+      text: "x",
+    });
+    expect(result.accepted).toEqual([
+      { index: 0, to: "251911000000", messageId: "m0" },
+      { index: 1, to: "251911000001", messageId: "m1" },
+    ]);
+    expect(result.rejected).toEqual([
+      { index: 0, to: "251911000000", code: "invalid_recipient", reason: "bad" },
+    ]);
+  });
+});
